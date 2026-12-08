@@ -26,6 +26,7 @@
 #include <U8g2lib.h>
 #include <U8X8lib.h>
 #include <Wire.h>
+#include <bluefruit.h>
 /* Constant defines -------------------------------------------------------- */
 #define CONVERT_G_TO_MS2    9.80665f
 #define MAX_ACCEPTED_RANGE  2.0f        // starting 03/2022, models are generated setting range to +-2, but this example use Arudino library which set range to +-4g. If you are using an older model, ignore this value and use 4.0f instead
@@ -47,6 +48,8 @@
 
 U8X8_SSD1306_64X48_ER_HW_I2C u8x8(/* reset=*/ U8X8_PIN_NONE); 
 
+BLEUart bleuart;
+
 /* Private variables ------------------------------------------------------- */
 static bool debug_nn = false; // Set this to true to see e.g. features generated from the raw signal
 LSM6DS3 myIMU(I2C_MODE, 0x6A);
@@ -57,7 +60,7 @@ LSM6DS3 myIMU(I2C_MODE, 0x6A);
 const int RED_ledPin =  11;
 const int BLUE_ledPin =  12;
 const int GREEN_ledPin =  13; 
-
+bool isProgramming;
 void setup()
 {
     // put your setup code here, to run once:
@@ -78,6 +81,12 @@ void setup()
         ei_printf("ERR: EI_CLASSIFIER_RAW_SAMPLES_PER_FRAME should be equal to 3 (the 3 sensor axes)\n");
         return;
     }
+
+    Bluefruit.begin();
+    Bluefruit.setName("Productobot-sensor");
+    
+    bleuart.begin();
+    
 }
 
 /**
@@ -98,8 +107,7 @@ float ei_get_sign(float number) {
 void loop()
 {
     uint8_t buf1[64]="idle";
-    uint8_t buf2[64]="left&right";
-    uint8_t buf3[64]="up&down";
+    uint8_t buf2[64]="programming";
     
     u8x8.clear();
     u8x8.setFont(u8g2_font_ncenB08_tr);
@@ -168,21 +176,25 @@ buffer[ix+2] = myIMU.readFloatAccelZ();
 #endif
 
   if (result.classification[1].value > 0.5) {
-      digitalWrite(RED_ledPin, LOW);
-      digitalWrite(BLUE_ledPin, HIGH);                          // idle       red
-      digitalWrite(GREEN_ledPin, HIGH);
+       digitalWrite(RED_ledPin, HIGH);                              //prog          blue
+       digitalWrite(BLUE_ledPin, LOW);
+       digitalWrite(GREEN_ledPin, HIGH);
       u8x8.setFont(u8x8_font_amstrad_cpc_extended_r);
-      u8x8.drawString(2,3,"programming");
+      u8x8.drawString(2,3,"prog");
+      isProgramming = true;
+      Serial.write(isProgramming);
       u8x8.refreshDisplay();
       delay(2000);
    }
    
   if (result.classification[0].value > 0.5) {
-       digitalWrite(RED_ledPin, HIGH);                              //left&right           blue
-       digitalWrite(BLUE_ledPin, LOW);
-       digitalWrite(GREEN_ledPin, HIGH);
+      digitalWrite(RED_ledPin, LOW);
+      digitalWrite(BLUE_ledPin, HIGH);                          // programming       red
+      digitalWrite(GREEN_ledPin, HIGH);
       u8x8.setFont(u8x8_font_amstrad_cpc_extended_r);
       u8x8.drawString(2,3,"idle");
+      isProgramming = false;
+      Serial.write(isProgramming);
       u8x8.refreshDisplay();
       delay(2000);
    }
