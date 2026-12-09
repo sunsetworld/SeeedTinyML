@@ -83,10 +83,37 @@ void setup()
     }
 
     Bluefruit.begin();
-    Bluefruit.setName("Productobot-sensor");
+    Bluefruit.setName("Productobot-sensor-BLE");
     
     bleuart.begin();
+
+    Bluefruit.Advertising.addFlags(
+        BLE_GAP_ADV_FLAGS_LE_ONLY_GENERAL_DISC_MODE
+    );
+
+    Bluefruit.Advertising.addService(bleuart);
+    Bluefruit.ScanResponse.addName();
+
+    Bluefruit.Advertising.restartOnDisconnect(true);
+    Bluefruit.Advertising.start(0);
     
+    
+}
+
+void sendBLE(String message) {
+    message += "\n";
+
+    for (unsigned int i = 0; i < message.length(); i += 20) {
+        String chunk = message.substring(i, i + 20);
+
+        size_t sent = bleuart.print(chunk);
+
+        if (sent != chunk.length()){
+            Serial.println("BLE transmission failed");
+        }
+
+        delay(30);
+    }
 }
 
 /**
@@ -181,8 +208,10 @@ buffer[ix+2] = myIMU.readFloatAccelZ();
        digitalWrite(GREEN_ledPin, HIGH);
       u8x8.setFont(u8x8_font_amstrad_cpc_extended_r);
       u8x8.drawString(2,3,"prog");
+      if (Bluefruit.connected() && bleuart.notifyEnabled()) 
       isProgramming = true;
       Serial.write(isProgramming);
+      sendBLE("true");
       u8x8.refreshDisplay();
       delay(2000);
    }
@@ -193,8 +222,10 @@ buffer[ix+2] = myIMU.readFloatAccelZ();
       digitalWrite(GREEN_ledPin, HIGH);
       u8x8.setFont(u8x8_font_amstrad_cpc_extended_r);
       u8x8.drawString(2,3,"idle");
+      if (Bluefruit.connected() && bleuart.notifyEnabled())
       isProgramming = false;
       Serial.write(isProgramming);
+      sendBLE("false");
       u8x8.refreshDisplay();
       delay(2000);
    }
