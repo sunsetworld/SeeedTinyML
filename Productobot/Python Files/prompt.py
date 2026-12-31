@@ -1,13 +1,13 @@
 from ollama import chat
 from ollama import ChatResponse
 
-r = open("reasons.txt")
+r = input("Enter the task that you want to do.")
 prompt = """
-    Our programming friend here (I, the person who made this) is not doing his work. 
-    Read through the .json file and generate reasons why he might want to lock in and work on his programming in the moment.
-    Keep the response to 2 short sentences long. Encourage this person to work on their stuff.
-
-    Reasons:
+This user has autism and potentially ADHD, and struggles with getting tasks done. I want to use this program to help.
+Your task is to generate a set of step-by-step instructions based on a given task. I give you instructions, you break 'em down.
+Keep these instructions clear and concise, the SMART method basically. Ideally not too long so that it can be done simply.
+Format the step by step instructions like this: 1:, 2:, 3:, 4:.... This will make it easier to format later on.
+    Task:
 
     Response:
 """
@@ -16,7 +16,7 @@ response: ChatResponse = chat(
   messages=[
     {
       'role': 'user',
-      'content': prompt + r.read(),
+      'content': prompt + r,
 
     },
   ],
