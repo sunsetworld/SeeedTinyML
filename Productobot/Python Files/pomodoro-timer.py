@@ -1,8 +1,5 @@
 import time
 
-# WORK_TIME = 25
-# REST_SHORT = 5
-
 work_time = 25
 rest_short_time = 5
 
