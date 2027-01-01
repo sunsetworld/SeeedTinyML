@@ -2,6 +2,7 @@ from ollama import chat
 from ollama import ChatResponse
 import shutil
 import datetime
+import os
 
 r = input("Enter the task that you want to do. \n")
 prompt = """
@@ -35,9 +36,17 @@ dyear = dt.strftime("%y")
 dhour = dt.strftime("%H")
 dminute = dt.strftime("%M")
 dsecond = dt.strftime("%S")
-datefile = f"{dday}-{dmonth}-{dyear}-{dhour}-{dminute}-{dsecond}.txt"
+datefile = f"prompt-{dday}-{dmonth}-{dyear}-{dhour}-{dminute}-{dsecond}"
+print(datefile)
+
+# Get File Path
+promptpath = "Prompts/"
+datefile = os.path.join(promptpath, datefile)
 print(datefile)
 
 # Generate a new file
-with open("prompt-" + datefile, "a+", encoding="utf-8") as f:
+with open(datefile + ".txt", "a+", encoding="utf-8") as f:
     f.write(str(response.message.content))
+
+# Convert created file to .md
+shutil.copyfile(datefile + ".txt", datefile + ".md")
