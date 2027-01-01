@@ -39,6 +39,10 @@ dsecond = dt.strftime("%S")
 datefile = f"prompt-{dday}-{dmonth}-{dyear}-{dhour}-{dminute}-{dsecond}"
 print(datefile)
 
+# Create Prompt Folder if it doesn't exist
+if not os.path.isdir("Prompts/"):
+    os.makedirs("Prompts/")
+
 # Get File Path
 promptpath = "Prompts/"
 datefile = os.path.join(promptpath, datefile)
