@@ -1,5 +1,7 @@
 from ollama import chat
 from ollama import ChatResponse
+import shutil
+import datetime
 
 r = input("Enter the task that you want to do. \n")
 prompt = """
@@ -7,7 +9,7 @@ I am autistic and potentially have ADHD too, and I struggle with getting tasks d
 Your task is to generate a set of step-by-step instructions based on a given task. I give you instructions, you break 'em down.
 Keep these instructions clear and concise, the SMART method basically. Ideally not too long so that it can be done simply.
 Format the step by step instructions like this: 1:, 2:, 3:, 4:.... This will make it easier to format later on.
-NO CODE EXAMPLES. Provide the step-by-step instructions ONLY. Don't prompt the user for a response, since this will be displayed.
+NO CODE EXAMPLES. Provide the step-by-step instructions ONLY. DO NOT ASK A REPLY PROMPT.
     Task:
 
     Response:
@@ -24,3 +26,18 @@ response: ChatResponse = chat(
 )
 # or access fields directly from the response object
 print(response.message.content)
+
+# Get the current date & time
+dt = datetime.datetime.now()
+dday = dt.strftime("%d")
+dmonth = dt.strftime("%m")
+dyear = dt.strftime("%y")
+dhour = dt.strftime("%H")
+dminute = dt.strftime("%M")
+dsecond = dt.strftime("%S")
+datefile = f"{dday}-{dmonth}-{dyear}-{dhour}-{dminute}-{dsecond}.txt"
+print(datefile)
+
+# Generate a new file
+with open("prompt-" + datefile, "a+", encoding="utf-8") as f:
+    f.write(str(response.message.content))
